@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;width:100%;overflow:hidden}
+body{
+  font-family:'Share Tech Mono',monospace;
+  background:#080808;
+  color:#00ff41;
+  display:flex;
+  flex-direction:column;
+}
+#rain{position:fixed;inset:0;opacity:.1;pointer-events:none;z-index:0}
+.wrap{
+  position:relative;z-index:2;
+  flex:1;display:flex;flex-direction:column;
+  padding:1.2rem 1.6rem;gap:.9rem;
+  overflow:hidden;
+}
+/* TOP */
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-shrink:0}
+#time{font-family:'VT323',monospace;font-size:68px;color:#00ff41;letter-spacing:3px;line-height:1}
+#datestr{font-size:12px;color:#009922;letter-spacing:2px;margin-top:3px}
+#weather-box{font-size:12px;color:#007a1a;margin-top:5px;display:flex;gap:6px;align-items:center}
+/* spotify */
+#sp-widget{border:1px solid #00ff4120;background:#050f05;padding:10px 14px;min-width:210px;max-width:270px}
+#sp-lbl{font-size:9px;color:#006618;letter-spacing:2px;margin-bottom:6px}
+#sp-track{font-size:13px;color:#00ff41;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sp-artist{font-size:11px;color:#009922;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sp-prog-wrap{margin-top:7px;height:2px;background:#00ff4118}
+#sp-prog{height:2px;background:#00ff41;width:0%;transition:width .8s linear}
+#sp-times{display:flex;justify-content:space-between;font-size:10px;color:#005515;margin-top:3px}
+/* divider */
+.hl{height:1px;background:linear-gradient(90deg,transparent,#00ff4130,#00ff41,#00ff4130,transparent);flex-shrink:0}
+/* search */
+#search-row{display:flex;align-items:center;border:1px solid #00ff4135;background:#050f05;flex-shrink:0}
+#prompt{color:#00cc33;padding:0 10px;font-size:14px;white-space:nowrap;line-height:38px}
+#search{background:transparent;border:none;color:#00ff41;font-family:'Share Tech Mono',monospace;font-size:14px;flex:1;padding:0 6px;height:38px;outline:none;caret-color:#00ff41}
+#search::placeholder{color:#00ff4128}
+/* main */
+.main{display:grid;grid-template-columns:1fr 210px;gap:.9rem;flex:1;min-height:0}
+/* bookmarks */
+#bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;align-content:start}
+.bm{display:flex;flex-direction:column;padding:9px 11px;border:1px solid #00ff4118;background:#050f05;cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s}
+.bm:hover,.bm:focus{border-color:#00ff41;background:#0a1a0a;outline:none}
+.bm-cat{font-size:9px;color:#007a1a;letter-spacing:2px;margin-bottom:3px}
+.bm-name{font-size:13px;color:#00ff41}
+.bm-url{font-size:10px;color:#003d0d;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* right */
+.right{display:flex;flex-direction:column;gap:.8rem;overflow:hidden}
+/* todo */
+#todo-box{border:1px solid #00ff4120;background:#050f05;padding:10px 12px;display:flex;flex-direction:column;flex:1;min-height:0}
+#todo-lbl{font-size:9px;color:#006618;letter-spacing:2px;margin-bottom:7px}
+#todo-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;scrollbar-width:none}
+.ti{display:flex;align-items:center;gap:7px;font-size:12px;color:#00cc33;cursor:pointer;padding:2px 0}
+.ti.done{color:#004010;text-decoration:line-through}
+.tc{width:10px;height:10px;border:1px solid #00ff4140;flex-shrink:0;font-size:8px;display:flex;align-items:center;justify-content:center;color:#00ff41}
+.ti.done .tc{background:#00ff4125}
+#todo-inp-row{display:flex;gap:4px;margin-top:8px;flex-shrink:0}
+#todo-inp{background:transparent;border:1px solid #00ff4128;color:#00ff41;font-family:'Share Tech Mono',monospace;font-size:11px;padding:4px 6px;flex:1;outline:none}
+#todo-inp::placeholder{color:#00ff4120}
+#todo-btn{background:transparent;border:1px solid #00ff4128;color:#00ff41;font-family:'Share Tech Mono',monospace;font-size:13px;padding:4px 9px;cursor:pointer}
+#todo-btn:hover{background:#00ff4112}
+/* shortcuts */
+#kb-box{border:1px solid #00ff4120;background:#050f05;padding:10px 12px;flex-shrink:0}
+#kb-lbl{font-size:9px;color:#006618;letter-spacing:2px;margin-bottom:7px}
+.kr{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#009922;padding:3px 0;border-bottom:1px solid #00ff410c}
+.kr:last-child{border:none}
+.kk{background:#00ff4112;border:1px solid #00ff4128;padding:1px 5px;font-size:10px;color:#00ff41}
+/* bottom */
+.bot{display:flex;justify-content:space-between;font-size:10px;color:#004d10;letter-spacing:1px;flex-shrink:0}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div class="wrap">
+
+  <!-- TOP -->
+  <div class="topbar">
+    <div>
+      <div id="time">00:00:00</div>
+      <div id="datestr">---</div>
+      <div id="weather-box"><span id="w-icon">◈</span><span id="w-txt">locating...</span></div>
+    </div>
+    <div id="sp-widget">
+      <div id="sp-lbl">// NOW PLAYING</div>
+      <div id="sp-track">open last.fm to scrobble</div>
+      <div id="sp-artist">spotify via last.fm</div>
+      <div id="sp-prog-wrap"><div id="sp-prog"></div></div>
+      <div id="sp-times"><span id="sp-cur">0:00</span><span id="sp-dur">0:00</span></div>
+    </div>
+  </div>
+
+  <div class="hl"></div>
+
+  <!-- SEARCH -->
+  <div id="search-row">
+    <span id="prompt">root@home:~$&nbsp;</span>
+    <input id="search" type="text" placeholder="search or enter URL..." autocomplete="off" autofocus/>
+  </div>
+
+  <div class="hl"></div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div id="bm-grid"></div>
+    <div class="right">
+      <div id="todo-box">
+        <div id="todo-lbl">// TODO</div>
+        <div id="todo-list"></div>
+        <div id="todo-inp-row">
+          <input id="todo-inp" placeholder="new task..."/>
+          <button id="todo-btn" onclick="addTodo()">+</button>
+        </div>
+      </div>
+      <div id="kb-box">
+        <div id="kb-lbl">// SHORTCUTS</div>
+        <div class="kr"><span>focus search</span><span class="kk">S or /</span></div>
+        <div class="kr"><span>open bookmark</span><span class="kk">1 – 9</span></div>
+        <div class="kr"><span>clear / close</span><span class="kk">ESC</span></div>
+        <div class="kr"><span>add todo</span><span class="kk">Enter</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hl"></div>
+  <div class="bot">
+    <span id="up">UPTIME 00:00:00</span>
+    <span>GhostyShot/browser-home</span>
+  </div>
+
+</div>
+
+<script>
+/* ── MATRIX RAIN ── */
+(function(){
+  const cv=document.getElementById('rain'),cx=cv.getContext('2d');
+  const g='アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEFabcdef<>/{}[]';
+  let drops=[];
+  function init(){
+    cv.width=innerWidth;cv.height=innerHeight;
+    drops=Array.from({length:Math.floor(cv.width/14)},()=>Math.random()*-60);
+  }
+  function frame(){
+    cx.fillStyle='rgba(8,8,8,0.055)';cx.fillRect(0,0,cv.width,cv.height);
+    cx.font='13px monospace';
+    drops.forEach((y,i)=>{
+      cx.fillStyle=Math.random()>.93?'#aaffaa':'#00ff41';
+      cx.fillText(g[Math.floor(Math.random()*g.length)],i*14,y*14);
+      if(y*14>cv.height&&Math.random()>.975)drops[i]=0;
+      drops[i]++;
+    });
+    requestAnimationFrame(frame);
+  }
+  init();frame();
+  window.addEventListener('resize',init);
+})();
+
+/* ── CLOCK ── */
+const DN=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function tick(){
+  const n=new Date();
+  document.getElementById('time').textContent=
+    String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
+  document.getElementById('datestr').textContent=
+    DN[n.getDay()]+' '+n.getDate()+' '+MN[n.getMonth()]+' '+n.getFullYear();
+}
+tick();setInterval(tick,1000);
+
+/* ── WEATHER ── */
+const WI={0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',61:'🌧️',71:'🌨️',80:'🌦️',95:'⛈️'};
+function applyWeather(lat,lon){
+  fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current_weather=true')
+    .then(r=>r.json()).then(d=>{
+      const t=Math.round(d.current_weather.temperature);
+      const ic=WI[d.current_weather.weathercode]||'◈';
+      fetch('https://nominatim.openstreetmap.org/reverse?lat='+lat+'&lon='+lon+'&format=json')
+        .then(r=>r.json()).then(g=>{
+          const c=(g.address.city||g.address.town||g.address.village||'').toUpperCase();
+          document.getElementById('w-icon').textContent=ic;
+          document.getElementById('w-txt').textContent=(c||'LOCATION')+' // '+t+'°C';
+        }).catch(()=>{
+          document.getElementById('w-icon').textContent=ic;
+          document.getElementById('w-txt').textContent=t+'°C';
+        });
+    }).catch(()=>document.getElementById('w-txt').textContent='WEATHER UNAVAILABLE');
+}
+if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(
+    p=>applyWeather(p.coords.latitude,p.coords.longitude),
+    ()=>fetch('https://ipapi.co/json/').then(r=>r.json()).then(d=>applyWeather(d.latitude,d.longitude))
+      .catch(()=>document.getElementById('w-txt').textContent='LOCATION DENIED')
+  );
+} else {
+  fetch('https://ipapi.co/json/').then(r=>r.json()).then(d=>applyWeather(d.latitude,d.longitude));
+}
+
+/* ── SEARCH ── */
+document.getElementById('search').addEventListener('keydown',function(e){
+  if(e.key!=='Enter')return;
+  const v=this.value.trim();if(!v)return;
+  const url=/^https?:\/\//.test(v)||/^[\w-]+\.[a-z]{2,}/.test(v)
+    ?(v.startsWith('http')?v:'https://'+v)
+    :'https://www.google.com/search?q='+encodeURIComponent(v);
+  window.open(url,'_blank');
+  this.value='';
+});
+
+/* ── BOOKMARKS ── */
+const DEFAULT_BMS=[
+  {name:'GitHub',url:'https://github.com',cat:'DEV'},
+  {name:'Chat-Net',url:'https://chat-net.tech',cat:'PROJECT'},
+  {name:'Vercel',url:'https://vercel.com',cat:'DEV'},
+  {name:'Claude',url:'https://claude.ai',cat:'AI'},
+  {name:'YouTube',url:'https://youtube.com',cat:'MEDIA'},
+  {name:'Twitch',url:'https://twitch.tv/paul_fmp',cat:'STREAM'},
+  {name:'Render',url:'https://render.com',cat:'DEV'},
+  {name:'MDN',url:'https://developer.mozilla.org',cat:'DOCS'},
+];
+function getBMs(){try{const s=localStorage.getItem('bh2_bms');return s?JSON.parse(s):DEFAULT_BMS.slice();}catch{return DEFAULT_BMS.slice();}}
+function saveBMs(a){try{localStorage.setItem('bh2_bms',JSON.stringify(a));}catch{}}
+function renderBMs(){
+  const g=document.getElementById('bm-grid');g.innerHTML='';
+  getBMs().forEach((b,i)=>{
+    const a=document.createElement('a');
+    a.className='bm';a.href=b.url;a.target='_blank';a.rel='noopener';
+    a.setAttribute('tabindex','0');
+    a.innerHTML='<span class="bm-cat">'+(b.cat||'LINK')+'</span><span class="bm-name">'+b.name+'</span><span class="bm-url">'+b.url.replace(/^https?:\/\//,'')+'</span>';
+    g.appendChild(a);
+  });
+}
+renderBMs();
+
+/* ── TODO ── */
+function getTodos(){try{const s=localStorage.getItem('bh2_todos');return s?JSON.parse(s):[{t:'Setup GitHub Pages',d:false},{t:'Set as browser homepage',d:false}];}catch{return[];}}
+function saveTodos(a){try{localStorage.setItem('bh2_todos',JSON.stringify(a));}catch{}}
+function renderTodos(){
+  const el=document.getElementById('todo-list');el.innerHTML='';
+  getTodos().forEach((item,i)=>{
+    const div=document.createElement('div');
+    div.className='ti'+(item.d?' done':'');
+    div.innerHTML='<div class="tc">'+(item.d?'✓':'')+'</div><span>'+item.t+'</span>';
+    div.onclick=()=>{const td=getTodos();td[i].d=!td[i].d;saveTodos(td);renderTodos();};
+    el.appendChild(div);
+  });
+}
+renderTodos();
+function addTodo(){
+  const inp=document.getElementById('todo-inp');
+  const v=inp.value.trim();if(!v)return;
+  const td=getTodos();td.push({t:v,d:false});saveTodos(td);renderTodos();inp.value='';
+}
+document.getElementById('todo-inp').addEventListener('keydown',e=>{if(e.key==='Enter')addTodo();});
+
+/* ── KEYBOARD SHORTCUTS ── */
+document.addEventListener('keydown',e=>{
+  const tag=document.activeElement.tagName;
+  if(e.key==='Escape'){document.getElementById('search').value='';document.getElementById('search').blur();return;}
+  if(tag==='INPUT')return;
+  if(e.key==='/'||e.key==='s'||e.key==='S'){e.preventDefault();document.getElementById('search').focus();}
+  const n=parseInt(e.key);
+  if(n>=1&&n<=9){const bms=getBMs();if(bms[n-1])window.open(bms[n-1].url,'_blank');}
+});
+
+/* ── UPTIME ── */
+let up=0;
+setInterval(()=>{
+  up++;
+  const h=Math.floor(up/3600),m=Math.floor((up%3600)/60),s=up%60;
+  document.getElementById('up').textContent='UPTIME '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+},1000);
+
+/* ── SPOTIFY via Last.fm ── */
+const LFM_USER='';
+function fetchLastFm(){
+  if(!LFM_USER)return;
+  fetch('https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user='+LFM_USER+'&api_key=YOUR_API_KEY&format=json&limit=1')
+    .then(r=>r.json()).then(d=>{
+      const tr=d.recenttracks&&d.recenttracks.track&&d.recenttracks.track[0];
+      if(!tr)return;
+      document.getElementById('sp-track').textContent=tr.name;
+      document.getElementById('sp-artist').textContent=tr.artist['#text'];
+    }).catch(()=>{});
+}
+fetchLastFm();
+setInterval(fetchLastFm,15000);
+</script>
+</body>
+</html>
